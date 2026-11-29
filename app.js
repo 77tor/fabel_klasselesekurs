@@ -41,7 +41,6 @@
     });
   }
 
-
 document.addEventListener("DOMContentLoaded", () => {
   const TASK_TYPES = [
     { key: "stavelser", label: "Stavelser", color: "#d896ff" },
@@ -52,8 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { key: "gitter", label: "Gitter", color: "#b5d380" }
   ];
 
-
-// Lagre dyp kopi av originaldata for tilbakestilling
+  // Lagre dyp kopi av originaldata for tilbakestilling
   const originalData = JSON.parse(JSON.stringify(window.FABEL_DATA || []));
   let workingData = JSON.parse(JSON.stringify(window.FABEL_DATA || []));
 
@@ -63,6 +61,94 @@ document.addEventListener("DOMContentLoaded", () => {
   let isEditing = false;
   let expandedThemeName = null;
   let ordkjedeFontSize = localStorage.getItem("fabel_ordkjede_size") || "medium";
+
+  // Lagrer alle verktøylinje-valg uavhengig per tekst (itemIndex)
+  const perItemToolbarState = {};
+  const TOOLBAR_WRAPPER_IDS = [
+    "lydrette-explain-wrapper",
+    "gitter-helper-wrapper",
+    "gitter-fasit-wrapper",
+    "ordsok-fasit-wrapper",
+    "ordsok-dir-wrapper",
+    "ordsok-case-wrapper",
+    "luketekst-size-wrapper",
+    "silhuett-ordkjeder-wrapper",
+    "silhuett-linjer-wrapper",
+    "silhuett-type-wrapper",
+    "ordkjede-size-control"
+  ];
+
+  // Fanger opp standardverdiene slik de er ved oppstart
+  const defaultToolbarValues = {};
+  TOOLBAR_WRAPPER_IDS.forEach(wId => {
+    const wrap = document.getElementById(wId);
+    if (!wrap) return;
+    wrap.querySelectorAll("input, select").forEach(ctrl => {
+      if (ctrl.id) {
+        defaultToolbarValues[ctrl.id] = ctrl.type === "checkbox" ? ctrl.checked : ctrl.value;
+      }
+    });
+  });
+
+  let isApplyingToolbarState = false;
+  let lastAppliedItemIndex = -1;
+
+  function saveToolbarStateForItem(itemIdx) {
+    if (itemIdx < 0 || isApplyingToolbarState) return;
+    const state = { ordkjedeFontSize };
+    TOOLBAR_WRAPPER_IDS.forEach(wId => {
+      const wrap = document.getElementById(wId);
+      if (!wrap) return;
+      wrap.querySelectorAll("input, select").forEach(ctrl => {
+        if (ctrl.id) {
+          state[ctrl.id] = ctrl.type === "checkbox" ? ctrl.checked : ctrl.value;
+        }
+      });
+    });
+    perItemToolbarState[itemIdx] = state;
+  }
+
+  function applyToolbarStateForItem(itemIdx, force = false) {
+    if (!force && itemIdx === lastAppliedItemIndex) return;
+    lastAppliedItemIndex = itemIdx;
+
+    isApplyingToolbarState = true;
+    try {
+      const saved = perItemToolbarState[itemIdx] || {};
+      ordkjedeFontSize = saved.ordkjedeFontSize ?? "medium";
+
+      TOOLBAR_WRAPPER_IDS.forEach(wId => {
+        const wrap = document.getElementById(wId);
+        if (!wrap) return;
+        wrap.querySelectorAll("input, select").forEach(ctrl => {
+          if (!ctrl.id || !(ctrl.id in defaultToolbarValues)) return;
+          const targetVal = ctrl.id in saved ? saved[ctrl.id] : defaultToolbarValues[ctrl.id];
+
+          if (ctrl.type === "checkbox") {
+            if (ctrl.checked !== targetVal) {
+              ctrl.checked = targetVal;
+              ctrl.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          } else {
+            if (ctrl.value !== targetVal) {
+              ctrl.value = targetVal;
+              ctrl.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          }
+        });
+      });
+    } finally {
+      isApplyingToolbarState = false;
+    }
+  }
+
+  // Lytt på alle endringer i verktøylinjen (både change og input)
+  TOOLBAR_WRAPPER_IDS.forEach(wId => {
+    const wrap = document.getElementById(wId);
+    if (!wrap) return;
+    wrap.addEventListener("change", () => saveToolbarStateForItem(currentItemIndex));
+    wrap.addEventListener("input", () => saveToolbarStateForItem(currentItemIndex));
+  });
 
   const menuContainer = document.getElementById("menu-container");
   const worksheetEl = document.getElementById("worksheet");
@@ -87,7 +173,7 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem("fabel_hidden_tasks", JSON.stringify(hiddenTasksMap));
   }
 
-function showWelcomeScreen() {
+  function showWelcomeScreen() {
     currentItemIndex = -1;
     currentTaskKey = null;
     expandedBookName = null;     // <-- Lukker alle åpne bøker
@@ -800,8 +886,10 @@ const pad = STROKE;
       return;
     }
 
-    const taskData = item.oppgaver[currentTaskKey];
+const taskData = item.oppgaver[currentTaskKey];
     const taskMeta = TASK_TYPES.find(t => t.key === currentTaskKey);
+    applyToolbarStateForItem(currentItemIndex);
+
     const explainWrapper = document.getElementById("lydrette-explain-wrapper");
     if (explainWrapper) {
       explainWrapper.style.display = currentTaskKey === "lydretteOrd" ? "inline-flex" : "none";
@@ -1342,8 +1430,7 @@ function getBookThemeColors(bookName) {
   }
 
 
-function getThemeCoverVisualHTML(themeName, logoSrc) {
-    // Fjerner eventuelt tall og punktum foran, f.eks. "1. Eventyr" -> "Eventyr"
+function getThemeCoverVisualHTML(themeName) {
     const cleanName = (themeName || "").trim().replace(/^\d+\.\s*/, "");
     const slug = cleanName
       .toLowerCase()
@@ -1357,10 +1444,9 @@ function getThemeCoverVisualHTML(themeName, logoSrc) {
     const exactSrc = `bilder/${cleanName}.png`;
 
     if (!cleanName) {
-      return logoSrc ? `<img src="${logoSrc}" alt="Fabel" class="cover-hero-logo" />` : "";
+      return `<div class="cover-theme-visual"><img src="logo.svg" alt="Fabel" class="cover-hero-logo cover-logo-fallback" /></div>`;
     }
 
-    // Prøver først bilder/eventyr.png -> deretter bilder/Eventyr.png -> til slutt Fabel-logo
     return `
       <div class="cover-theme-visual">
         <img
@@ -1368,14 +1454,19 @@ function getThemeCoverVisualHTML(themeName, logoSrc) {
           alt="${cleanName}"
           class="cover-theme-image"
           data-exact-src="${exactSrc}"
-          onerror="if (this.dataset.triedExact !== '1') { this.dataset.triedExact = '1'; this.src = this.dataset.exactSrc; } else { this.style.display = 'none'; if (this.nextElementSibling) this.nextElementSibling.style.display = 'block'; }"
+          onerror="if (this.dataset.triedExact !== '1') { this.dataset.triedExact = '1'; this.src = this.dataset.exactSrc; } else { this.style.display = 'none'; const fb = this.nextElementSibling; if (fb) fb.style.display = 'block'; }"
         />
-        ${logoSrc ? `<img src="${logoSrc}" alt="Fabel" class="cover-hero-logo cover-logo-fallback" style="display:none;" />` : ""}
+        <img
+          src="logo.svg"
+          alt="Fabel"
+          class="cover-hero-logo cover-logo-fallback"
+          style="display:none; width:140px; height:auto;"
+        />
       </div>
     `;
   }
 
-  function buildThemeCoverSheet(bookName, themeName, entries, includeToc, includePageNum) {
+function buildThemeCoverSheet(bookName, themeName, entries, includeToc, includePageNum) {
     const cover = document.createElement("div");
     cover.className = "a4-sheet batch-print-sheet theme-cover-sheet";
     cover.style.position = "relative";
@@ -1386,7 +1477,8 @@ function getThemeCoverVisualHTML(themeName, logoSrc) {
     cover.style.setProperty("--book-border", colors.border);
     cover.style.setProperty("--book-dark", colors.dark);
 
-    const logoSrc = document.querySelector(".sidebar-logo")?.getAttribute("src") || "";
+    const logoImg = document.querySelector(".sidebar-logo img, img.sidebar-logo, .sidebar-header img");
+    const logoSrc = logoImg?.getAttribute("src") || "";
     const heroVisualHtml = getThemeCoverVisualHTML(themeName, logoSrc);
 
     let pageCursor = 2;
