@@ -514,9 +514,36 @@ body.show-gitter-fasit .gitter-fasit-letter { display: inline; }
 .cover-field { font-size: 1.05rem; font-weight: 800; color: #1e293b; display: flex; align-items: flex-end; gap: 8px; }
 .cover-line { flex: 1; border-bottom: 2px solid #475569; height: 18px; }
 
+
 /* Sidetall i bunnrammen ved utskrift av temahefte */
-.a4-sheet .sheet-page-number { position: absolute !important; left: auto !important; right: 12mm !important; bottom: 2.2mm !important; color: #ffffff !important; font-size: 1.1rem !important; font-weight: 800 !important; z-index: 20 !important; pointer-events: none; }
-@media print { .a4-sheet .sheet-page-number { position: absolute !important; left: auto !important; right: 12mm !important; bottom: 2.2mm !important; color: #ffffff !important; font-size: 1.1rem !important; font-weight: 800 !important; z-index: 20 !important; } }
+.a4-sheet .sheet-page-number {
+  position: absolute !important;
+  top: auto !important;
+  left: auto !important;
+  right: 12mm !important;
+  bottom: 3.2mm !important;
+  transform: translateY(0) !important;
+  color: #ffffff !important;
+  font-size: 1.2rem !important;
+  font-weight: 800 !important;
+  z-index: 999 !important;
+  pointer-events: none;
+}
+
+@media print {
+  .a4-sheet .sheet-page-number {
+    position: absolute !important;
+    top: auto !important;
+    left: auto !important;
+    right: 12mm !important;
+    bottom: 3.2mm !important;
+    transform: translateY(0) !important;
+    color: #ffffff !important;
+    font-size: 1.2rem !important;
+    font-weight: 800 !important;
+    z-index: 999 !important;
+  }
+}
 .cover-theme-visual { display: flex; justify-content: center; align-items: center; margin-bottom: 10px; }
 .cover-theme-image { width: 360px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; border: 2.5px solid var(--book-border, #cbd5e1); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); background: #fff; display: block; }
 .cover-logo-fallback { margin: 0 auto; }
