@@ -53,10 +53,10 @@
       <img src="logo.svg" alt="Fabel logo" class="sidebar-logo">
       <div class="sidebar-header-text">
         <h1>Fabel Klasselesekurs</h1>
-        <p>Velg bok, tekst og oppgave</p>
+        <p>Velg bok, tema, tekst og oppgave</p>
       </div>
 
-      <!-- INNSTILLINGSHJUL I TOPPEN AV VENSTREMENYEN -->
+<!-- INNSTILLINGSHJUL I TOPPEN AV VENSTREMENYEN -->
       <div class="settings-dropdown-wrapper sidebar-settings-trigger">
         <button type="button" id="btn-toggle-settings" class="sidebar-gear-btn" title="Globale innstillinger for alle ark" aria-label="Innstillinger">⚙️</button>
         <div id="settings-popover" class="settings-popover sidebar-popover" style="display: none;">
@@ -80,10 +80,16 @@
             <input type="checkbox" id="toggle-footer" checked>
           </label>
 
-          <label class="popover-switch-row popover-sub-row" id="footer-title-group">
-            <span>↳ Ta med teksttittel</span>
-            <input type="checkbox" id="toggle-footer-title">
-          </label>
+<label class="popover-switch-row popover-sub-row" id="footer-title-group">
+  <span>↳ Ta med teksttittel</span>
+  <input type="checkbox" id="toggle-footer-title" checked>
+</label>
+
+          <div class="popover-divider"></div>
+
+          <button type="button" id="btn-reset-all" class="btn-reset-all">
+            Nullstill alle valg til standard
+          </button>
         </div>
       </div>
     </div>

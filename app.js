@@ -2053,9 +2053,10 @@ const ordkjedeSizeSelect = document.getElementById("ordkjede-font-size");
     });
   }
 
-  if (toggleFooterTitleCheckbox) {
-    const savedFooterTitle = localStorage.getItem("fabel_show_footer_title") === "true";
-    toggleFooterTitleCheckbox.checked = savedFooterTitle;
+if (toggleFooterTitleCheckbox) {
+    const savedFooterTitle = localStorage.getItem("fabel_show_footer_title");
+    const showFooterTitle = savedFooterTitle === null ? true : savedFooterTitle === "true";
+    toggleFooterTitleCheckbox.checked = showFooterTitle;
     updateFooterTitleState();
 
     toggleFooterTitleCheckbox.addEventListener("change", (e) => {
@@ -2081,6 +2082,22 @@ const ordkjedeSizeSelect = document.getElementById("ordkjede-font-size");
 
     document.addEventListener("click", () => {
       settingsPopover.style.display = "none";
+    });
+  }
+
+  // Nullstill alle innstillinger og valg til standard
+  const btnResetAll = document.getElementById("btn-reset-all");
+  if (btnResetAll) {
+    btnResetAll.addEventListener("click", () => {
+      const confirmed = confirm(
+        "Er du sikker på at du vil nullstille alle valg og tilpasninger på alle tekster og oppgaver tilbake til standard?"
+      );
+
+      if (!confirmed) return;
+
+      localStorage.clear();
+      sessionStorage.clear();
+      window.location.reload();
     });
   }
 
