@@ -3,14 +3,14 @@ window.FABEL_DATA.push({
   bok: "Fabel 2 (høst)",
   tema: "Jul, jul!",
   sidetall: "S.78-79",
-  tittel: "Fjøsnissen gjør ikke som julenissen", // Endre til teksttittelen på s. 70-71
+  tittel: "Fjøsnissen gjør ikke som julenissen",
 
   oppgaver: {
     // 1. STAVELSESDELING (Lilla)
     stavelser: {
       eksempelOrd: "Sjokolade",
       eksempelStavelser: ["sjo", "ko", "la", "de"],
-      ord: ["tegnebok", "sykehus", "smågodt", "gave", "blomst", "ord6", "ord7"]
+      ord: ["fjøsnissen", "ønskelister", "høy", "sur", "slede", "Nordpolen"]
     },
 
     // 2. ORDSØK (Blå)
@@ -31,15 +31,15 @@ window.FABEL_DATA.push({
         ["m","n","b","v","c","x","z","r","e","k","t","o","r","p"],
         ["å","ø","æ","q","w","e","r","t","y","u","i","o","p","å"]
       ],
-      ord: ["tegnebok", "sykehus", "smågodt", "blomst", "gave"]
+      ord: ["nisse", "liste", "julesokk", "skjegg", "gave"]
     },
 
     // 3. LUKETEKST (Rød/korall)
     luketekst: {
       ordbank: ["ord1", "ord2", "ord3", "ord4", "ord5", "ord6"],
       ekstraoppgave: "Finn alle ord i teksten som starter med en konsonant. Hvor mange ord fant du? ______",
-      overskrift: "Side 70–71",
-      tekst: "Skriv inn teksten fra side 70–71 her med ___ for ordene som mangler."
+      overskrift: "Side 78–79",
+      tekst: "Skriv inn teksten fra side 78–79 her med ___ for ordene som mangler."
     },
 
     // 4. SILHUETT-ORD OG ORDKJEDER (Grønn)
@@ -56,13 +56,13 @@ window.FABEL_DATA.push({
 
     // 5. LYDRETTE OG IKKE LYDRETTE ORD (Gul/oransje)
     lydretteOrd: {
-      ord: ["tegnebok", "sykehus", "smågodt", "gave", "blomst", "ord6"],
+      ord: ["ønske", "gir", "sokk", "gave", "barn", "tresko"],
       antallRader: 7
     },
 
     // 6. GITTER (Olivengrønn)
     gitter: {
-      ord: ["gave", "blomst", "sykehus", "smågodt", "tegnebok"],
+      ord: ["gave", "julenisse", "skjegg", "snill", "brev"],
       monster: ["K", "V", "K", "K", "V", "K", "V", "K", "K", "V"],
       antallRader: 5
     }
