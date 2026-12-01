@@ -3,7 +3,7 @@ window.FABEL_DATA.push({
   bok: "Fabel 2 (høst)",
   tema: "Jul, jul!",
   sidetall: "S.74-75",
-  tittel: "Endelig jul!",
+  tittel: "Klatrekatt",
 
   oppgaver: {
     // 1. STAVELSESDELING (Lilla)
