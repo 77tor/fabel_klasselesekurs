@@ -306,6 +306,88 @@ body.luketekst-size-xlarge .cloze-text-box h3 { font-size: 2.15rem; }
 body.luketekst-size-xlarge .cloze-body { font-size: 1.95rem; line-height: 2.35; }
 body.luketekst-size-xlarge .cloze-blank { width: 200px; }
 
+/* Sirkel-container ved siden av ordbanken på Luketekst (SYNLIG som standard) */
+.luketekst-circle-slot {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  min-height: 150px;
+}
+
+/* Selve sirkelen med teksttittelen og bok/side inni */
+.luketekst-title-circle-badge {
+  position: relative;
+  width: 228px;
+  height: 228px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #ffe4e6 60%, #fecdd3 100%);
+  border: 5px solid #ffffff;
+  color: #881337;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 26px;
+  box-sizing: border-box;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 8px 18px rgba(136, 19, 55, 0.22),
+    0 2px 5px rgba(0, 0, 0, 0.08),
+    inset 0 0 0 2px rgba(244, 63, 94, 0.25);
+  transform: rotate(-2deg);
+}
+
+/* Indre stiplet stempel-ring */
+.luketekst-title-circle-badge::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  border: 2.5px dashed #f43f5e;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.luketekst-circle-main {
+  font-weight: 900;
+  font-size: 1.75rem;
+  line-height: 1.18;
+  letter-spacing: 0.01em;
+}
+
+.luketekst-circle-divider {
+  width: 55%;
+  height: 2px;
+  background-color: rgba(244, 63, 94, 0.45);
+  border-radius: 2px;
+  margin: 9px 0 7px 0;
+}
+
+.luketekst-circle-sub {
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  color: #be123c;
+  letter-spacing: 0.02em;
+}
+
+/* Skjul den hvite ekstraoppgaveboksen som standard */
+.theme-luketekst .extra-task-box {
+  display: none !important;
+}
+
+/* Når "Ekstraoppgave" er skrudd PÅ: vis ekstraoppgaveboksen og skjul sirkelen */
+body.luketekst-show-extra .theme-luketekst .extra-task-box {
+  display: block !important;
+}
+
+body.luketekst-show-extra .luketekst-circle-slot {
+  display: none !important;
+}
+
+
 /* 5.4 Silhuett-ord og ordkjeder */
 .theme-silhuett .sheet-colored-box { display: flex; flex-direction: column; flex: 1; gap: 14px; padding-bottom: 18px; }
 .silhuett-main-box { background: #fff; border-radius: 12px; padding: 18px 8px 28px; }

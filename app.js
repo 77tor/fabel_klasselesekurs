@@ -42,12 +42,13 @@
   }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const TASK_TYPES = [
-    { key: "stavelser", label: "Stavelser", color: "#d896ff" },
-    { key: "ordsok", label: "Ordsøk", color: "#5cb8ff" },
+
+const TASK_TYPES = [
     { key: "luketekst", label: "Luketekst", color: "#f67b7b" },
-    { key: "silhuettOgOrdkjeder", label: "Silhuettord og ordkjeder", color: "#6ee755" },
+    { key: "stavelser", label: "Stavelsesdeling", color: "#d896ff" },
+    { key: "ordsok", label: "Ordsøk", color: "#5cb8ff" },
     { key: "lydretteOrd", label: "Lydrette ord?", color: "#fdcb6e" },
+    { key: "silhuettOgOrdkjeder", label: "Silhuettord og ordkjeder", color: "#6ee755" },
     { key: "gitter", label: "Gitter", color: "#b5d380" }
   ];
 
@@ -64,7 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Lagrer alle verktøylinje-valg uavhengig per tekst (itemIndex)
   const perItemToolbarState = {};
-  const TOOLBAR_WRAPPER_IDS = [
+const TOOLBAR_WRAPPER_IDS = [
     "lydrette-explain-wrapper",
     "gitter-helper-wrapper",
     "gitter-fasit-wrapper",
@@ -72,6 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "ordsok-dir-wrapper",
     "ordsok-case-wrapper",
     "luketekst-size-wrapper",
+    "luketekst-circle-wrapper",
     "silhuett-ordkjeder-wrapper",
     "silhuett-linjer-wrapper",
     "silhuett-type-wrapper",
@@ -918,6 +920,10 @@ const taskData = item.oppgaver[currentTaskKey];
     if (luketekstSizeWrapper) {
       luketekstSizeWrapper.style.display = currentTaskKey === "luketekst" ? "inline-flex" : "none";
     }
+    const luketekstCircleWrapper = document.getElementById("luketekst-circle-wrapper");
+    if (luketekstCircleWrapper) {
+      luketekstCircleWrapper.style.display = currentTaskKey === "luketekst" ? "inline-flex" : "none";
+    }
     const silhuettOrdkjederWrap = document.getElementById("silhuett-ordkjeder-wrapper");
     if (silhuettOrdkjederWrap) {
       silhuettOrdkjederWrap.style.display = currentTaskKey === "silhuettOgOrdkjeder" ? "inline-flex" : "none";
@@ -1009,12 +1015,16 @@ const taskData = item.oppgaver[currentTaskKey];
       `;
     }
 
-    else if (currentTaskKey === "luketekst") {
+else if (currentTaskKey === "luketekst") {
       worksheetEl.classList.add("theme-luketekst");
       const bankRows = taskData.ordbank.map(w => `<tr><td>${w}</td></tr>`).join("");
       const formattedText = taskData.tekst
         .replace(/___/g, '<span class="cloze-blank"></span>')
         .replace(/\n/g, '<br>');
+
+      const shortBook = (item.bok || "").replace(/\s*\(.*?\)\s*/g, "").trim();
+      const shortPage = (item.sidetall || "").replace(/^s\.\s*/i, "s.");
+      const circleMeta = [shortBook, shortPage].filter(Boolean).join(" – ");
 
       worksheetEl.innerHTML = `
         <div class="sheet-inner-white">
@@ -1026,6 +1036,12 @@ const taskData = item.oppgaver[currentTaskKey];
               <div class="extra-task-box">
                 <div class="extra-task-title">Ekstraoppgave:</div>
                 <div class="extra-task-text">${taskData.ekstraoppgave}</div>
+              </div>
+              <div class="luketekst-circle-slot">
+                <div class="luketekst-title-circle-badge">
+                  <div class="luketekst-circle-main">${item.tittel}</div>
+                  ${circleMeta ? `<div class="luketekst-circle-divider"></div><div class="luketekst-circle-sub">${circleMeta}</div>` : ""}
+                </div>
               </div>
             </div>
             <div class="pill-banner">Skriv ordene inn i luketeksten</div>
@@ -1216,11 +1232,13 @@ const taskData = item.oppgaver[currentTaskKey];
       "ordsok-dir-wrapper": "ordsok",
       "ordsok-case-wrapper": "ordsok",
       "luketekst-size-wrapper": "luketekst",
+      "luketekst-circle-wrapper": "luketekst",
       "silhuett-ordkjeder-wrapper": "silhuettOgOrdkjeder",
       "silhuett-linjer-wrapper": "silhuettOgOrdkjeder",
       "silhuett-type-wrapper": "silhuettOgOrdkjeder",
       "ordkjede-size-control": "silhuettOgOrdkjeder"
     };
+
     Object.entries(toggleMap).forEach(([elId, key]) => {
       const el = document.getElementById(elId);
       if (el) el.style.display = taskKey === key ? "inline-flex" : "none";
@@ -1851,7 +1869,7 @@ btnToggleEdit.addEventListener("click", () => {
 
   if (toggleGitterHelperCheckbox) {
     const savedGitterHelper = localStorage.getItem("fabel_show_gitter_helper");
-    const showGitterHelper = savedGitterHelper === null ? true : savedGitterHelper === "true";
+    const showGitterHelper = savedGitterHelper === "true";
     toggleGitterHelperCheckbox.checked = showGitterHelper;
     applyGitterHelperVisibility(showGitterHelper);
 
@@ -1918,7 +1936,7 @@ btnToggleEdit.addEventListener("click", () => {
 
   const selectLuketekstSize = document.getElementById("select-luketekst-size");
 
-function applyLuketekstSize(sizeKey) {
+  function applyLuketekstSize(sizeKey) {
     document.body.classList.remove("luketekst-size-small", "luketekst-size-medium", "luketekst-size-large", "luketekst-size-xlarge");
     const validSizes = ["small", "medium", "large", "xlarge"];
     const chosen = validSizes.includes(sizeKey) ? sizeKey : "medium";
@@ -1933,6 +1951,28 @@ function applyLuketekstSize(sizeKey) {
 
     selectLuketekstSize.addEventListener("change", (e) => {
       applyLuketekstSize(e.target.value);
+    });
+  }
+
+const toggleLuketekstCircleCheckbox = document.getElementById("toggle-luketekst-circle");
+
+  function applyLuketekstExtraVisibility(showExtra) {
+    if (showExtra) {
+      document.body.classList.add("luketekst-show-extra");
+    } else {
+      document.body.classList.remove("luketekst-show-extra");
+    }
+    localStorage.setItem("fabel_luketekst_show_extra", showExtra ? "true" : "false");
+  }
+
+  if (toggleLuketekstCircleCheckbox) {
+    const savedLuketekstExtra = localStorage.getItem("fabel_luketekst_show_extra");
+    const showLuketekstExtra = savedLuketekstExtra === "true"; // AV som standard -> sirkelen vises
+    toggleLuketekstCircleCheckbox.checked = showLuketekstExtra;
+    applyLuketekstExtraVisibility(showLuketekstExtra);
+
+    toggleLuketekstCircleCheckbox.addEventListener("change", (e) => {
+      applyLuketekstExtraVisibility(e.target.checked);
     });
   }
 
@@ -1985,7 +2025,7 @@ function applyLuketekstSize(sizeKey) {
     });
   }
 
-const ordkjedeSizeSelect = document.getElementById("ordkjede-font-size");
+  const ordkjedeSizeSelect = document.getElementById("ordkjede-font-size");
   if (ordkjedeSizeSelect) {
     ordkjedeSizeSelect.value = ordkjedeFontSize;
     ordkjedeSizeSelect.addEventListener("change", (e) => {
@@ -2053,7 +2093,7 @@ const ordkjedeSizeSelect = document.getElementById("ordkjede-font-size");
     });
   }
 
-if (toggleFooterTitleCheckbox) {
+  if (toggleFooterTitleCheckbox) {
     const savedFooterTitle = localStorage.getItem("fabel_show_footer_title");
     const showFooterTitle = savedFooterTitle === null ? true : savedFooterTitle === "true";
     toggleFooterTitleCheckbox.checked = showFooterTitle;
@@ -2065,7 +2105,7 @@ if (toggleFooterTitleCheckbox) {
     });
   }
 
-// Åpne/lukke innstillingsmeny i topplinjen
+  // Åpne/lukke innstillingsmeny i topplinjen
   const btnToggleSettings = document.getElementById("btn-toggle-settings");
   const settingsPopover = document.getElementById("settings-popover");
 
@@ -2102,5 +2142,5 @@ if (toggleFooterTitleCheckbox) {
   }
 
   // START OPP
-showWelcomeScreen();
+  showWelcomeScreen();
 });
