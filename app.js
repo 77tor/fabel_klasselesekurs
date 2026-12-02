@@ -877,6 +877,53 @@ const pad = STROKE;
     return { monster, findStart };
   }
 
+
+const AVAILABLE_BOOK_PDFS = new Set(window.FABEL_PDF_LISTE || []);
+
+  let currentBookPdfPath = "";
+  let pdfZoomLevel = 100;
+
+  function buildBookPdfFilename(item) {
+    if (!item || !item.bok || !item.sidetall) return "";
+    const cleanBook = item.bok
+      .replace(/\s*\(.*?\)\s*/g, "")
+      .trim()
+      .replace(/\s+/g, "")
+      .replace(/3a/i, "3A")
+      .replace(/3b/i, "3B");
+    const cleanPages = item.sidetall
+      .replace(/^(side|s\.?)\s*/i, "")
+      .replace(/[–—]/g, "-")
+      .replace(/\s+/g, "")
+      .trim();
+    if (!cleanBook || !cleanPages) return "";
+    return `${cleanBook}_${cleanPages}.pdf`;
+  }
+
+  function updateBookPdfButton(item) {
+    const btnBook = document.getElementById("btn-open-book-pdf");
+    const modal = document.getElementById("book-pdf-modal");
+    const frame = document.getElementById("book-pdf-frame");
+    const titleEl = document.getElementById("book-pdf-title");
+    if (!btnBook) return;
+
+const fileName = buildBookPdfFilename(item);
+    if (fileName && AVAILABLE_BOOK_PDFS.has(fileName)) {
+      currentBookPdfPath = `fabel/${fileName}#navpanes=0&view=FitH`;
+      btnBook.style.display = "flex";
+      btnBook.title = `Vis boksider (${item.bok} – ${item.sidetall})`;
+      if (modal && modal.style.display !== "none" && frame) {
+        frame.src = currentBookPdfPath;
+        if (titleEl) titleEl.textContent = `${item.tittel} (${item.sidetall})`;
+      }
+    } else {
+      currentBookPdfPath = "";
+      btnBook.style.display = "none";
+      if (modal) modal.style.display = "none";
+    }
+  }
+
+
 // 2. RENDER VALGT OPPGAVEARK
   function renderSingleSheetToEl(taskKey) {
     const prevKey = currentTaskKey;
@@ -941,7 +988,9 @@ const taskData = item.oppgaver[currentTaskKey];
       ordkjedeSizeCtrl.style.display = currentTaskKey === "silhuettOgOrdkjeder" ? "inline-flex" : "none";
     }
 
-    breadcrumbEl.textContent = `${item.bok} › ${item.sidetall} (${item.tittel}) › ${taskMeta.label}`;
+
+breadcrumbEl.textContent = `${item.bok} › ${item.sidetall} (${item.tittel}) › ${taskMeta.label}`;
+    updateBookPdfButton(item);
 
     // Sjekk om data er endret fra original for å vise/skjule tilbakestill-knapp
     const isModified = JSON.stringify(item.oppgaver[currentTaskKey]) !== JSON.stringify(originalData[currentItemIndex].oppgaver[currentTaskKey]);
@@ -1749,6 +1798,96 @@ async function waitForImagesToLoad(containerElement) {
   document.getElementById("pmodal-zoom-close")?.addEventListener("click", () => {
     document.getElementById("pmodal-zoom-overlay")?.classList.add("hidden");
   });
+
+
+// Flyttbar PDF-modal for boksider
+  (function initBookPdfModal() {
+    const btnOpen = document.getElementById("btn-open-book-pdf");
+    const modal = document.getElementById("book-pdf-modal");
+    const header = document.getElementById("book-pdf-header");
+    const resizer = document.getElementById("book-pdf-resizer");
+    const frame = document.getElementById("book-pdf-frame");
+    const titleEl = document.getElementById("book-pdf-title");
+    const btnClose = document.getElementById("btn-pdf-close");
+    const btnZoomIn = document.getElementById("btn-pdf-zoom-in");
+    const btnZoomOut = document.getElementById("btn-pdf-zoom-out");
+    const zoomLabel = document.getElementById("book-pdf-zoom-label");
+    if (!btnOpen || !modal || !frame) return;
+
+    function applyPdfZoom() {
+      const scale = pdfZoomLevel / 100;
+      frame.style.transform = `scale(${scale})`;
+      frame.style.width = `${100 / scale}%`;
+      frame.style.height = `${100 / scale}%`;
+      if (zoomLabel) zoomLabel.textContent = `${pdfZoomLevel}%`;
+    }
+
+    btnOpen.addEventListener("click", () => {
+      if (!currentBookPdfPath) return;
+      const item = workingData[currentItemIndex];
+      frame.src = currentBookPdfPath;
+      if (titleEl && item) titleEl.textContent = `${item.tittel} (${item.sidetall})`;
+      pdfZoomLevel = 100;
+      applyPdfZoom();
+      modal.style.display = "flex";
+    });
+
+    if (btnClose) btnClose.addEventListener("click", () => { modal.style.display = "none"; frame.src = ""; });
+    if (btnZoomIn) btnZoomIn.addEventListener("click", () => { pdfZoomLevel = Math.min(220, pdfZoomLevel + 15); applyPdfZoom(); });
+    if (btnZoomOut) btnZoomOut.addEventListener("click", () => { pdfZoomLevel = Math.max(60, pdfZoomLevel - 15); applyPdfZoom(); });
+
+    // Flytt modalen ved å dra i topplinjen
+    let isDragging = false, dragOffsetX = 0, dragOffsetY = 0;
+    if (header) {
+      header.addEventListener("mousedown", (e) => {
+        if (e.target.closest("button")) return;
+        isDragging = true;
+        const rect = modal.getBoundingClientRect();
+        modal.style.right = "auto";
+        modal.style.left = `${rect.left}px`;
+        modal.style.top = `${rect.top}px`;
+        dragOffsetX = e.clientX - rect.left;
+        dragOffsetY = e.clientY - rect.top;
+        frame.style.pointerEvents = "none";
+      });
+    }
+
+    // Endre størrelse ved å dra i nedre høyre hjørne
+    let isResizing = false, startW = 0, startH = 0, startX = 0, startY = 0;
+    if (resizer) {
+      resizer.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        isResizing = true;
+        const rect = modal.getBoundingClientRect();
+        modal.style.right = "auto";
+        modal.style.left = `${rect.left}px`;
+        modal.style.top = `${rect.top}px`;
+        startW = rect.width;
+        startH = rect.height;
+        startX = e.clientX;
+        startY = e.clientY;
+        frame.style.pointerEvents = "none";
+      });
+    }
+
+    document.addEventListener("mousemove", (e) => {
+      if (isDragging) {
+        modal.style.left = `${Math.max(0, Math.min(window.innerWidth - 120, e.clientX - dragOffsetX))}px`;
+        modal.style.top = `${Math.max(0, Math.min(window.innerHeight - 60, e.clientY - dragOffsetY))}px`;
+      } else if (isResizing) {
+        modal.style.width = `${Math.max(300, startW + (e.clientX - startX))}px`;
+        modal.style.height = `${Math.max(260, startH + (e.clientY - startY))}px`;
+      }
+    });
+
+    document.addEventListener("mouseup", () => {
+      if (isDragging || isResizing) {
+        isDragging = false;
+        isResizing = false;
+        frame.style.pointerEvents = "auto";
+      }
+    });
+  })();
 
 
 // 3. ENKEL REDIGERING AV ORD OG TEKST

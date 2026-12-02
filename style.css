@@ -566,3 +566,25 @@ body.show-gitter-fasit .gitter-fasit-letter { display: inline; }
 .cover-theme-visual { display: flex; justify-content: center; align-items: center; margin-bottom: 10px; }
 .cover-theme-image { width: 360px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; border: 2.5px solid var(--book-border, #cbd5e1); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); background: #fff; display: block; }
 .cover-logo-fallback { margin: 0 auto; }
+
+/* Bok-knapp i flytende zoom-meny og flyttbar PDF-modal */
+#btn-open-book-pdf { margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 1.15rem; cursor: pointer; background: none; border-left: none; border-right: none; border-bottom: none; color: inherit; width: 100%; display: flex; justify-content: center; align-items: center; }
+#btn-open-book-pdf:hover { opacity: 0.85; transform: scale(1.06); }
+
+.book-pdf-modal { position: fixed; top: 80px; right: 74px; width: 520px; height: 640px; min-width: 300px; min-height: 260px; background: #1e293b; border: 2px solid #334155; border-radius: 12px; box-shadow: 0 20px 45px rgba(0,0,0,0.42); z-index: 9999; display: flex; flex-direction: column; overflow: hidden; }
+.book-pdf-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #0f172a; color: #f8fafc; cursor: move; user-select: none; border-bottom: 1px solid #334155; gap: 8px; }
+.book-pdf-title { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.book-pdf-controls { display: flex; align-items: center; gap: 5px; }
+.book-pdf-controls button { background: #334155; color: #fff; border: none; border-radius: 6px; padding: 3px 9px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+.book-pdf-controls button:hover { background: #475569; }
+.book-pdf-controls .book-pdf-close { background: #dc2626; margin-left: 4px; }
+.book-pdf-controls .book-pdf-close:hover { background: #b91c1c; }
+#book-pdf-zoom-label { font-size: 0.8rem; min-width: 40px; text-align: center; color: #cbd5e1; }
+
+.book-pdf-body { flex: 1; position: relative; overflow: auto; background: #475569; }
+.book-pdf-body iframe { width: 100%; height: 100%; border: none; display: block; transform-origin: top left; }
+.book-pdf-resizer { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, #94a3b8 50%); z-index: 10; }
+
+@media print {
+  .book-pdf-modal, #btn-open-book-pdf { display: none !important; }
+}

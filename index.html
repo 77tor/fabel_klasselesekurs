@@ -104,6 +104,7 @@
       <button type="button" id="btn-zoom-in" class="zoom-btn" title="Zoom inn (+)">+</button>
       <button type="button" id="btn-zoom-reset" class="zoom-btn zoom-level" title="Tilbakestill til tilpasset skjermstørrelse">100%</button>
       <button type="button" id="btn-zoom-out" class="zoom-btn" title="Zoom ut (−)">−</button>
+      <button type="button" id="btn-open-book-pdf" class="zoom-btn" title="Vis boksider (PDF)" style="display: none;">📖</button>
     </div>
 
   <!-- HOVEDOMRÅDE -->
@@ -442,6 +443,22 @@
     </div>
   </div>
 
+<div id="book-pdf-modal" class="book-pdf-modal" style="display: none;">
+  <div id="book-pdf-header" class="book-pdf-header">
+    <span id="book-pdf-title" class="book-pdf-title">Boksider</span>
+    <div class="book-pdf-controls">
+      <button type="button" id="btn-pdf-zoom-out" title="Zoom ut">−</button>
+      <span id="book-pdf-zoom-label">100%</span>
+      <button type="button" id="btn-pdf-zoom-in" title="Zoom inn">+</button>
+      <button type="button" id="btn-pdf-close" class="book-pdf-close" title="Lukk">✕</button>
+    </div>
+  </div>
+  <div id="book-pdf-body" class="book-pdf-body">
+    <iframe id="book-pdf-frame" src="" title="Boksider PDF"></iframe>
+  </div>
+  <div id="book-pdf-resizer" class="book-pdf-resizer" title="Dra for å endre størrelse"></div>
+</div>
+
   <!-- INITIALISER DATA-ARRAY -->
   <script>
     window.FABEL_DATA = [];
@@ -544,6 +561,7 @@
 
 
   <!-- HOVEDLOGIKK -->
+  <script src="pdf-liste.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
