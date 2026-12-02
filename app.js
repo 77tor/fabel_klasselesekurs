@@ -1026,6 +1026,13 @@ else if (currentTaskKey === "luketekst") {
       const shortPage = (item.sidetall || "").replace(/^s\.\s*/i, "s.");
       const circleMeta = [shortBook, shortPage].filter(Boolean).join(" – ");
 
+      const bookKey = shortBook.toLowerCase();
+      let bookImgSrc = "";
+      if (bookKey.includes("3b")) bookImgSrc = "bilder/bok-3B.png";
+      else if (bookKey.includes("3a")) bookImgSrc = "bilder/bok-3A.png";
+      else if (bookKey.includes("2")) bookImgSrc = "bilder/bok-2.png";
+      else if (bookKey.includes("1")) bookImgSrc = "bilder/bok-1.png";
+
       worksheetEl.innerHTML = `
         <div class="sheet-inner-white">
           ${getHeaderHTML(item)}
@@ -1041,6 +1048,7 @@ else if (currentTaskKey === "luketekst") {
                 <div class="luketekst-title-circle-badge">
                   <div class="luketekst-circle-main">${item.tittel}</div>
                   ${circleMeta ? `<div class="luketekst-circle-divider"></div><div class="luketekst-circle-sub">${circleMeta}</div>` : ""}
+                  ${bookImgSrc ? `<img src="${bookImgSrc}" alt="${shortBook}" class="luketekst-circle-book-img">` : ""}
                 </div>
               </div>
             </div>
