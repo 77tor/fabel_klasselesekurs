@@ -883,14 +883,14 @@ const AVAILABLE_BOOK_PDFS = new Set(window.FABEL_PDF_LISTE || []);
   let currentBookPdfPath = "";
   let pdfZoomLevel = 100;
 
-  function buildBookPdfFilename(item) {
+function buildBookPdfFilename(item) {
     if (!item || !item.bok || !item.sidetall) return "";
     const cleanBook = item.bok
       .replace(/\s*\(.*?\)\s*/g, "")
       .trim()
       .replace(/\s+/g, "")
-      .replace(/3a/i, "3A")
-      .replace(/3b/i, "3B");
+      .replace(/3a/i, "3a")
+      .replace(/3b/i, "3b");
     const cleanPages = item.sidetall
       .replace(/^(side|s\.?)\s*/i, "")
       .replace(/[–—]/g, "-")
