@@ -10,7 +10,7 @@ window.FABEL_DATA.push({
     stavelser: {
       eksempelOrd: "Sjokolade",
       eksempelStavelser: ["sjo", "ko", "la", "de"],
-      ord: ["Fortelling", "Fantasi", "Leseglede", "Hovedperson", "Spenning", "Avslutning", "Eventyrbok"]
+      ord: ["glad", "julenisse", "slede", "himmelen", "lei", "pipene", "fly", "mumlet"]
     },
 
     // 2. ORDSØK (Blå)
@@ -31,38 +31,37 @@ window.FABEL_DATA.push({
         ["e","v","e","n","t","y","r","b","o","k","e","y","e","f"],
         ["s","m","å","g","o","d","t","u","g","n","n","f","q","r"]
       ],
-      ord: ["fortelling", "fantasi", "leseglede", "hovedperson", "spenning", "avslutning", "eventyrbok"]
+      ord: ["glad", "julenisse", "slede", "himmelen", "lei", "pipene", "fly", "mumlet"]
     },
 
     // 3. LUKETEKST (Rød/korall)
     luketekst: {
-      ordbank: ["fortelling", "fantasi", "leseglede", "hovedperson", "spenning", "eventyrbok"],
+      ordbank: ["glad", "julenisse", "slede", "himmelen", "lei", "pipene", "fly", "mumlet"],
       ekstraoppgave: "Finn alle ord i teksten som starter med en konsonant. Hvor mange ord fant du? ______",
-      overskrift: "Side 177–185",
-      tekst: "Når vi åpner en ny ___, bruker vi vår egen ___.\nVi følger en modig ___ gjennom mye ___.\nEn god ___ gir oss ekte ___."
+      overskrift: "Julegavekanonen",
+      tekst: "Det er slitsomt å være ___. Tenk å sitte i en åpen slede høyt på ___ midt på vinteren. Du skal ___ over hele verden, og samtidig må du krype ned i alle ___. På toppen av alt må du være blid og ___ hele veien.\nEn julaften var julenissen ___. Han hadde jobbet hele natta og var på vei hjemover. - Nå gidder jeg ikke mer, ___ han til reinsdyrene."
     },
 
     // 4. SILHUETT-ORD OG ORDKJEDER (Grønn)
     silhuettOgOrdkjeder: {
-      silhuettOrdBank: ["fortelling", "fantasi", "leseglede", "hovedperson", "spenning", "eventyrbok"],
-      silhuettVisning: ["fortelling", "fantasi", "leseglede", "hovedperson", "spenning", "eventyrbok"],
+      silhuettOrdBank: ["glad", "julenisse", "slede", "himmelen", "lei", "pipene"],
+      silhuettVisning: ["pipene", "glad",  "himmelen", "slede",  "julenisse", "lei"],
       ordkjeder: [
-        "enlangogspennendefortelling",
-        "brukeegenfantasiogleseglede",
-        "modighovedpersonieventyrbok",
-        "myespenningføravslutning"
+        "gladjulenisseslede",
+        "flymumletnordpolen",
+        "himmelenleipipene"
       ]
     },
 
     // 5. LYDRETTE OG IKKE LYDRETTE ORD (Gul/oransje)
     lydretteOrd: {
-      ord: ["Fortelling", "Fantasi", "Leseglede", "Hovedperson", "Spenning", "Eventyrbok"],
+      ord: ["glad", "julenisse", "slede", "himmelen", "lei", "pipene", "fly", "mumlet"],
       antallRader: 7
     },
 
     // 6. GITTER (Olivengrønn)
     gitter: {
-      ord: ["fantasi", "spenning", "leseglede", "fortelling", "eventyrbok"],
+      ord: ["glad", "julenisse", "slede", "himmelen", "lei", "pipene", "fly", "mumlet"],
       monster: ["K", "V", "K", "K", "V", "K", "V", "K", "K", "V"],
       antallRader: 5
     }
