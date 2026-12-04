@@ -196,11 +196,15 @@
       </div>
     </div>
 
-    <!-- REDIGERINGSPANEL (Skjules ved utskrift og når lukket) -->
+<!-- REDIGERINGSPANEL (Skjules ved utskrift og når lukket) -->
     <div id="edit-panel" class="edit-panel no-print" style="display: none;">
       <h3>Tilpass innhold før utskrift</h3>
-      <p class="edit-hint">Endringer lagres midlertidig i nettleseren for denne visningen. Trykk «Tilbakestill original» for å hente tilbake data fra filen.</p>
+      <p class="edit-hint">Gjør ønskede endringer i feltene under og klikk «Lagre endringer». Trykk «Tilbakestill original» for å hente tilbake data fra filen.</p>
       <div id="edit-fields"></div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
+        <button type="button" id="btn-cancel-edit" class="btn btn-secondary">Avbryt</button>
+        <button type="button" id="btn-save-edit" class="btn btn-primary">💾 Lagre endringer</button>
+      </div>
     </div>
 
     <!-- A4 OPPGAVEARK (Det som faktisk skrives ut) -->

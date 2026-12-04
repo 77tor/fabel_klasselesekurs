@@ -1889,25 +1889,24 @@ async function waitForImagesToLoad(containerElement) {
     });
   })();
 
-
 // 3. ENKEL REDIGERING AV ORD OG TEKST
+  let pendingEditSave = null;
+
   function renderEditPanel() {
     const taskData = workingData[currentItemIndex].oppgaver[currentTaskKey];
     editFields.innerHTML = "";
+    const savers = [];
 
-    const addInput = (label, value, onChange, isTextarea = false) => {
+    const addInput = (label, value, onSave, isTextarea = false) => {
       const div = document.createElement("div");
       div.className = "edit-group";
       div.innerHTML = `<label>${label}</label>`;
       const input = document.createElement(isTextarea ? "textarea" : "input");
       if (isTextarea) input.rows = 4;
       input.value = value;
-      input.addEventListener("input", (e) => {
-        onChange(e.target.value);
-        renderWorksheet();
-      });
       div.appendChild(input);
       editFields.appendChild(div);
+      savers.push(() => onSave(input.value));
     };
 
     if (currentTaskKey === "stavelser") {
@@ -1949,19 +1948,42 @@ async function waitForImagesToLoad(containerElement) {
         taskData.ord = val.split(",").map(s => s.trim()).filter(Boolean);
       });
     }
+
+    pendingEditSave = () => {
+      savers.forEach(fn => fn());
+      renderWorksheet();
+    };
+  }
+
+  function closeEditPanel() {
+    isEditing = false;
+    editPanel.style.display = "none";
+    btnToggleEdit.textContent = "✏️ Rediger tekst/ord";
+    pendingEditSave = null;
   }
 
   // KNAPPER
-btnToggleEdit.addEventListener("click", () => {
-    isEditing = !isEditing;
-    if (isEditing) {
+  btnToggleEdit.addEventListener("click", () => {
+    if (!isEditing) {
+      isEditing = true;
       resetEditPanelPosition();
       editPanel.style.display = "block";
       renderEditPanel();
+      btnToggleEdit.textContent = "✖ Lukk redigering";
     } else {
-      editPanel.style.display = "none";
+      closeEditPanel();
     }
-    btnToggleEdit.textContent = isEditing ? "✖ Lukk redigering" : "✏️ Rediger tekst/ord";
+  });
+
+  document.getElementById("btn-save-edit")?.addEventListener("click", () => {
+    if (typeof pendingEditSave === "function") {
+      pendingEditSave();
+    }
+    closeEditPanel();
+  });
+
+  document.getElementById("btn-cancel-edit")?.addEventListener("click", () => {
+    closeEditPanel();
   });
 
   btnReset.addEventListener("click", () => {
@@ -1975,6 +1997,7 @@ btnToggleEdit.addEventListener("click", () => {
   btnPrint.addEventListener("click", () => {
     window.print();
   });
+
 
 // --- INNSTILLINGER I VENSTREMENY (FONT & BUNNTEKST) ---
   const fontSelect = document.getElementById("font-select");
